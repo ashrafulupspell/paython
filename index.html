@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SEO Analyzer Tool | On-Page SEO Checker</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .card {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            margin-bottom: 30px;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .url-input {
+            flex: 1;
+            padding: 15px 20px;
+            font-size: 1rem;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            transition: all 0.3s;
+        }
+
+        .url-input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .analyze-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1rem;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: transform 0.2s;
+            font-weight: bold;
+        }
+
+        .analyze-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .analyze-btn:active {
+            transform: translateY(0);
+        }
+
+        .analyze-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 40px;
+            background: white;
+            border-radius: 20px;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .results {
+            display: none;
+        }
+
+        .score-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .score-number {
+            font-size: 4rem;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+
+        .section {
+            margin-bottom: 30px;
+        }
+
+        .section-title {
+            font-size: 1.3rem;
+            font-weight: bold;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #e0e0e0;
+        }
+
+        .issue-item {
+            padding: 12px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+            background: #f8f9fa;
+            border-left: 4px solid;
+        }
+
+        .critical {
+            border-left-color: #dc3545;
+            background: #fff5f5;
+        }
+
+        .warning {
+            border-left-color: #ffc107;
+            background: #fffbf0;
+        }
+
+        .good {
+            border-left-color: #28a745;
+            background: #f0fff4;
+        }
+
+        .recommendation-box {
+            background: #f0f7ff;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+
+        .error-message {
+            background: #fee;
+            color: #c33;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid #c33;
+        }
+
+        .server-status {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: white;
+            padding: 10px 15px;
+            border-radius: 10px;
+            font-size: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .status-online {
+            color: #28a745;
+            font-weight: bold;
+        }
+
+        .status-offline {
+            color: #dc3545;
+            font-weight: bold;
+        }
+
+        @media (max-width: 768px) {
+            .input-group {
+                flex-direction: column;
+            }
+            
+            .header h1 {
+                font-size: 1.8rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🔍 SEO On-Page Analyzer</h1>
+            <p>Enter any URL to analyze on-page SEO issues and get actionable recommendations</p>
+        </div>
+
+        <div class="card">
+            <div class="input-group">
+                <input type="url" id="urlInput" class="url-input" placeholder="https://example.com" value="https://example.com">
+                <button id="analyzeBtn" class="analyze-btn">🚀 Analyze Website</button>
+            </div>
+        </div>
+
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <p>Analyzing website... This may take a few seconds</p>
+        </div>
+
+        <div id="results" class="results"></div>
+    </div>
+
+    <div class="server-status" id="serverStatus">
+        🔌 Server: <span id="statusText" class="status-offline">Checking...</span>
+    </div>
+
+    <script>
+        const analyzeBtn = document.getElementById('analyzeBtn');
+        const urlInput = document.getElementById('urlInput');
+        const loading = document.getElementById('loading');
+        const resultsDiv = document.getElementById('results');
+        const statusText = document.getElementById('statusText');
+
+        // Check server status
+        async function checkServer() {
+            try {
+                const response = await fetch('http://localhost:5000/health');
+                if (response.ok) {
+                    statusText.textContent = 'Online ✅';
+                    statusText.className = 'status-online';
+                } else {
+                    statusText.textContent = 'Offline ❌';
+                    statusText.className = 'status-offline';
+                }
+            } catch (error) {
+                statusText.textContent = 'Offline ❌';
+                statusText.className = 'status-offline';
+            }
+        }
+
+        // Check server every 5 seconds
+        checkServer();
+        setInterval(checkServer, 5000);
+
+        analyzeBtn.addEventListener('click', async () => {
+            let url = urlInput.value.trim();
+            
+            if (!url) {
+                alert('Please enter a URL');
+                return;
+            }
+
+            if (!url.startsWith('http://') && !url.startsWith('https://')) {
+                url = 'https://' + url;
+            }
+
+            loading.style.display = 'block';
+            resultsDiv.style.display = 'none';
+            analyzeBtn.disabled = true;
+
+            try {
+                const response = await fetch('http://localhost:5000/analyze', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ url: url })
+                });
+
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+
+                const data = await response.json();
+                displayResults(data);
+            } catch (error) {
+                console.error('Error:', error);
+                showError('Cannot connect to server. Make sure the Python server is running! Run: python seo_api.py');
+            } finally {
+                loading.style.display = 'none';
+                analyzeBtn.disabled = false;
+            }
+        });
+
+        function displayResults(data) {
+            if (data.error) {
+                showError(data.error);
+                return;
+            }
+
+            resultsDiv.innerHTML = `
+                <div class="card">
+                    <div class="score-card">
+                        <h2>🏆 SEO Score</h2>
+                        <div class="score-number">${data.score}/100</div>
+                        <p>${getScoreMessage(data.score)}</p>
+                    </div>
+
+                    ${data.critical && data.critical.length > 0 ? `
+                        <div class="section">
+                            <div class="section-title">🔴 Critical Issues (Fix Immediately)</div>
+                            ${data.critical.map(issue => `<div class="issue-item critical">${issue}</div>`).join('')}
+                        </div>
+                    ` : ''}
+
+                    ${data.warnings && data.warnings.length > 0 ? `
+                        <div class="section">
+                            <div class="section-title">🟡 Warnings (Should Fix)</div>
+                            ${data.warnings.map(warning => `<div class="issue-item warning">${warning}</div>`).join('')}
+                        </div>
+                    ` : ''}
+
+                    ${data.good && data.good.length > 0 ? `
+                        <div class="section">
+                            <div class="section-title">🟢 What You're Doing Right</div>
+                            ${data.good.map(good => `<div class="issue-item good">${good}</div>`).join('')}
+                        </div>
+                    ` : ''}
+
+                    <div class="recommendation-box">
+                        <strong>📋 Quick Recommendations:</strong><br>
+                        ${getRecommendations(data.score)}
+                    </div>
+                </div>
+            `;
+            resultsDiv.style.display = 'block';
+            resultsDiv.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function getScoreMessage(score) {
+            if (score >= 90) return 'Excellent! Your on-page SEO is outstanding! 🎉';
+            if (score >= 70) return 'Good job! Some improvements needed! 👍';
+            if (score >= 50) return 'Needs improvement. Focus on critical issues! ⚠️';
+            return 'Poor SEO optimization. Start fixing immediately! 🚨';
+        }
+
+        function getRecommendations(score) {
+            if (score >= 90) return 'Keep maintaining these good practices!';
+            if (score >= 70) return 'Focus on fixing the warnings above.';
+            if (score >= 50) return 'Start with critical issues: add meta descriptions and proper H1 tags.';
+            return 'Major SEO improvements needed. Start with title tag and meta description.';
+        }
+
+        function showError(message) {
+            resultsDiv.innerHTML = `
+                <div class="card">
+                    <div class="error-message">
+                        <strong>❌ Error:</strong> ${message}
+                    </div>
+                </div>
+            `;
+            resultsDiv.style.display = 'block';
+        }
+    </script>
+</body>
+</html>
